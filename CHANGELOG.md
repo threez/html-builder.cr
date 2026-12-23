@@ -7,6 +7,14 @@ tagged via `make tag`).
 
 ## [Unreleased]
 
+## [0.1.8] - 2026-12-23
+
+- Security: attribute values are now HTML-escaped (`&quot;`, `&amp;`, `&lt;`,
+  `&gt;`, `&#39;`) instead of Crystal-`inspect`ed. A `"` in a value used to
+  end the attribute early (`\"` is no escape in HTML), allowing attribute
+  injection from user data; backslashes were also doubled and `#{` became
+  `\#{`. `style` keys and values are escaped too.
+
 ## [0.1.5] - 2026-10-11
 
 - Upgraded to ameba 1.7.0 and standardized the CI pipeline (split lint/test

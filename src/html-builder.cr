@@ -3,7 +3,7 @@ require "./builder/tags"
 
 # DSL module for building HTML. Include in a class that has `@io : IO`.
 module HTML::Builder
-  VERSION      = "0.1.7"
+  VERSION      = "0.1.8"
   INDENT_CACHE = Array.new(33) { |i| "  " * i }
   @indent : Int32 = 0
 
@@ -11,6 +11,12 @@ module HTML::Builder
     @io << "<!DOCTYPE "
     @io << doctype_attr
     @io << ">\n"
+  end
+
+  private def attribute_value(value) : Nil
+    @io << '"'
+    HTML.escape(value.to_s, @io)
+    @io << '"'
   end
 
   def tag_attributes(**attributes)
@@ -26,9 +32,9 @@ module HTML::Builder
           @io << key.to_s
           @io << "=\""
           value.each do |key2, value2|
-            @io << key2.to_s
+            HTML.escape(key2.to_s, @io)
             @io << ": "
-            @io << value2.to_s
+            HTML.escape(value2.to_s, @io)
             @io << ";"
           end
           @io << "\""
@@ -38,7 +44,7 @@ module HTML::Builder
               @io << " on"
               @io << key2.to_s
               @io << "="
-              value2.to_s.inspect(@io)
+              attribute_value(value2)
             end
           end
         else
@@ -49,7 +55,7 @@ module HTML::Builder
               @io << "-"
               @io << key2.to_s
               @io << "="
-              value2.to_s.inspect(@io)
+              attribute_value(value2)
             end
           end
         end
@@ -57,7 +63,7 @@ module HTML::Builder
         @io << " "
         @io << key.to_s
         @io << "="
-        value.to_s.inspect(@io)
+        attribute_value(value)
       end
     end
   end
