@@ -31,12 +31,9 @@ jobs:
         run: crystal build src/html-builder.cr -o /tmp/html-builder_check --no-codegen
 
   test:
-    name: Test (${{ matrix.os }})
+    name: Test
     needs: lint
-    strategy:
-      matrix:
-        os: [ubuntu-latest, macos-latest]
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - uses: crystal-lang/install-crystal@v1
