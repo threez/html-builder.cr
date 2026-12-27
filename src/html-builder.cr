@@ -5,7 +5,11 @@ require "./builder/tags"
 module HTML::Builder
   VERSION      = "0.1.8"
   INDENT_CACHE = Array.new(33) { |i| "  " * i }
+  # Whitespace is significant inside these tags, so their content is written
+  # without indentation and line breaks.
+  VERBATIM_TAGS = %i[pre textarea]
   @indent : Int32 = 0
+  @verbatim : Bool = false
 
   def doctype(doctype_attr = "html")
     @io << "<!DOCTYPE "
@@ -14,10 +18,34 @@ module HTML::Builder
   end
 
   private def write_indent : Nil
+    return if @verbatim
     if cached = INDENT_CACHE[@indent]?
       @io << cached
     else
       @indent.times { @io << "  " }
+    end
+  end
+
+  private def write_newline : Nil
+    @io << '\n' unless @verbatim
+  end
+
+  # Yields between the start and the end tag of *name*.
+  private def write_content(name : Symbol, &) : Nil
+    if VERBATIM_TAGS.includes?(name)
+      # HTML parsers drop a newline directly after the start tag. Writing it
+      # keeps content that itself begins with a newline intact.
+      @io << '\n'
+      outer = @verbatim
+      @verbatim = true
+      yield
+      @verbatim = outer
+    else
+      write_newline
+      @indent += 1
+      yield
+      @indent -= 1
+      write_indent
     end
   end
 
@@ -81,14 +109,12 @@ module HTML::Builder
     @io << '<'
     @io << _name
     tag_attributes(**attributes)
-    @io << ">\n"
-    @indent += 1
-    yield
-    @indent -= 1
-    write_indent
+    @io << '>'
+    write_content(_name) { yield }
     @io << "</"
     @io << _name
-    @io << ">\n"
+    @io << '>'
+    write_newline
   end
 
   def tag(_name : Symbol, **attributes)
@@ -98,7 +124,8 @@ module HTML::Builder
     tag_attributes(**attributes)
     @io << "></"
     @io << _name
-    @io << ">\n"
+    @io << '>'
+    write_newline
   end
 
   def tag_empty(_name : Symbol, **attributes)
@@ -106,14 +133,15 @@ module HTML::Builder
     @io << '<'
     @io << _name
     tag_attributes(**attributes)
-    @io << ">\n"
+    @io << '>'
+    write_newline
   end
 
   def text(txt : String?)
     if txt
       write_indent
       HTML.escape(txt, @io)
-      @io << "\n"
+      write_newline
     end
   end
 
@@ -121,14 +149,14 @@ module HTML::Builder
     if raw_data
       write_indent
       @io << raw_data
-      @io << "\n"
+      write_newline
     end
   end
 
   def raw(io : IO)
     write_indent
     IO.copy(io, @io)
-    @io << "\n"
+    write_newline
   end
 
   {{ run("./builder/dsl") }}

@@ -8,6 +8,10 @@ tagged via `make tag`).
 ## [Unreleased]
 
 - Fixed an `IndexError` when tags are nested more than 32 levels deep.
+- Fixed `pre` and `textarea` content: it was indented and wrapped in line
+  breaks like any other tag, but whitespace is significant there, so e.g. a
+  form field gained extra spaces with every edit. The content is now written
+  verbatim.
 
 ## [0.1.8] - 2026-12-23
 
