@@ -46,23 +46,22 @@ HTML::Builder::Tags.each do |tag|
   args = attrs_to_args(real)
 
   puts "def #{tag}(#{attrs}, &)"
-  puts "  @io << INDENT_CACHE[@indent]"
+  puts "  write_indent"
   puts "  @io << \"<#{real}\""
   puts "  tag_attributes(#{args})"
-  puts "  @io << \">\\n\""
-  puts "  @indent += 1"
-  puts "  yield"
-  puts "  @indent -= 1"
-  puts "  @io << INDENT_CACHE[@indent]"
-  puts "  @io << \"</#{real}>\\n\""
+  puts "  @io << '>'"
+  puts "  write_content(:#{real}) { yield }"
+  puts "  @io << \"</#{real}>\""
+  puts "  write_newline"
   puts "end"
   puts
 
   puts "def #{tag}(#{attrs})"
-  puts "  @io << INDENT_CACHE[@indent]"
+  puts "  write_indent"
   puts "  @io << \"<#{real}\""
   puts "  tag_attributes(#{args})"
-  puts "  @io << \"></#{real}>\\n\""
+  puts "  @io << \"></#{real}>\""
+  puts "  write_newline"
   puts "end"
   puts
 end
@@ -73,10 +72,11 @@ HTML::Builder::EmptyTags.each do |tag|
   args = attrs_to_args(real)
 
   puts "def #{tag}(*, #{attrs})"
-  puts "  @io << INDENT_CACHE[@indent]"
+  puts "  write_indent"
   puts "  @io << \"<#{real}\""
   puts "  tag_attributes(#{args})"
-  puts "  @io << \">\\n\""
+  puts "  @io << '>'"
+  puts "  write_newline"
   puts "end"
   puts
 end
