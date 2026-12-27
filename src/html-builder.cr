@@ -13,6 +13,14 @@ module HTML::Builder
     @io << ">\n"
   end
 
+  private def write_indent : Nil
+    if cached = INDENT_CACHE[@indent]?
+      @io << cached
+    else
+      @indent.times { @io << "  " }
+    end
+  end
+
   private def attribute_value(value) : Nil
     @io << '"'
     HTML.escape(value.to_s, @io)
@@ -69,7 +77,7 @@ module HTML::Builder
   end
 
   def tag(_name : Symbol, **attributes, &)
-    @io << INDENT_CACHE[@indent]
+    write_indent
     @io << '<'
     @io << _name
     tag_attributes(**attributes)
@@ -77,14 +85,14 @@ module HTML::Builder
     @indent += 1
     yield
     @indent -= 1
-    @io << INDENT_CACHE[@indent]
+    write_indent
     @io << "</"
     @io << _name
     @io << ">\n"
   end
 
   def tag(_name : Symbol, **attributes)
-    @io << INDENT_CACHE[@indent]
+    write_indent
     @io << '<'
     @io << _name
     tag_attributes(**attributes)
@@ -94,7 +102,7 @@ module HTML::Builder
   end
 
   def tag_empty(_name : Symbol, **attributes)
-    @io << INDENT_CACHE[@indent]
+    write_indent
     @io << '<'
     @io << _name
     tag_attributes(**attributes)
@@ -103,7 +111,7 @@ module HTML::Builder
 
   def text(txt : String?)
     if txt
-      @io << INDENT_CACHE[@indent]
+      write_indent
       HTML.escape(txt, @io)
       @io << "\n"
     end
@@ -111,14 +119,14 @@ module HTML::Builder
 
   def raw(raw_data : String?)
     if raw_data
-      @io << INDENT_CACHE[@indent]
+      write_indent
       @io << raw_data
       @io << "\n"
     end
   end
 
   def raw(io : IO)
-    @io << INDENT_CACHE[@indent]
+    write_indent
     IO.copy(io, @io)
     @io << "\n"
   end

@@ -7,6 +7,8 @@ tagged via `make tag`).
 
 ## [Unreleased]
 
+- Fixed an `IndexError` when tags are nested more than 32 levels deep.
+
 ## [0.1.8] - 2026-12-23
 
 - Security: attribute values are now HTML-escaped (`&quot;`, `&amp;`, `&lt;`,
