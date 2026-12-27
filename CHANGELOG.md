@@ -7,6 +7,8 @@ tagged via `make tag`).
 
 ## [Unreleased]
 
+## [0.1.9] - 2026-12-27
+
 - Fixed an `IndexError` when tags are nested more than 32 levels deep.
 - Fixed `pre` and `textarea` content: it was indented and wrapped in line
   breaks like any other tag, but whitespace is significant there, so e.g. a

@@ -3,7 +3,7 @@ require "./builder/tags"
 
 # DSL module for building HTML. Include in a class that has `@io : IO`.
 module HTML::Builder
-  VERSION      = "0.1.8"
+  VERSION      = "0.1.9"
   INDENT_CACHE = Array.new(33) { |i| "  " * i }
   # Whitespace is significant inside these tags, so their content is written
   # without indentation and line breaks.
